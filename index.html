@@ -1,138 +1,496 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#eaeae4" />
-  <title>Frostlink — Smart Cold Chain</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <style>
-    :root{--canvas:#eaeae4;--surface:#fff;--ink:#1a1d1b;--muted:#858b86;--sage:#527362;--sage2:#6e8e7d;--sage-soft:#e6f1e9;--line:#edf0eb;--coral:#c65e55;--coral-soft:#fce9e5;--sand:#f4efe6;--shadow:0 10px 30px rgba(35,48,39,.045)}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);color:var(--ink);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px}button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-height:100vh;gap:22px;padding:22px;max-width:1680px;margin:auto}
-    .sidebar{width:76px;flex:0 0 76px;background:#fff;border-radius:28px;box-shadow:var(--shadow);display:flex;align-items:center;flex-direction:column;padding:17px 10px;position:sticky;top:22px;height:calc(100vh - 44px);min-height:560px;z-index:5}.brand-mark{width:42px;height:42px;background:var(--sage);border-radius:15px;display:grid;place-items:center;color:#fff;margin:2px 0 34px}.nav-stack{display:flex;flex-direction:column;gap:12px;align-items:center}.nav-btn,.bottom-btn{border:0;background:transparent;color:#9ba19c;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;transition:.2s}.nav-btn:hover,.bottom-btn:hover{background:#f1f3ef;color:var(--ink)}.nav-btn.active{background:var(--ink);color:#fff;box-shadow:0 7px 15px #1a1d1b25}.nav-spacer{flex:1}.avatar-mini{width:39px;height:39px;border-radius:50%;background:#e4e9e2;color:var(--sage);display:grid;place-items:center;font-weight:800;margin-top:12px}.main{flex:1;min-width:0;padding:2px 2px 30px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:2px 2px 25px}.eyebrow{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}.heading h1{font-size:25px;line-height:1.25;margin:5px 0 5px;letter-spacing:-.8px}.heading p{margin:0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:10px;align-items:center}.date-pill,.icon-pill{height:43px;background:#fff;border:0;border-radius:999px;display:flex;align-items:center;gap:9px;padding:0 15px;color:#505852;box-shadow:var(--shadow)}.icon-pill{width:43px;padding:0;justify-content:center;position:relative}.dot{width:7px;height:7px;background:#d66c61;position:absolute;right:10px;top:9px;border-radius:50%;border:1px solid white}.live-indicator{display:flex;align-items:center;gap:7px;background:#fff;padding:10px 13px;border-radius:99px;color:#67716a;font-size:11px;font-weight:700}.pulse{width:7px;height:7px;border-radius:50%;background:#59a575;box-shadow:0 0 0 4px #59a57522}
-    .section-title{display:flex;align-items:end;justify-content:space-between;margin:23px 2px 13px}.section-title h2{font-size:14px;margin:0;font-weight:800;letter-spacing:-.2px}.section-title p{margin:4px 0 0;color:var(--muted);font-size:11px}.link-btn{border:0;background:transparent;color:var(--sage);font-size:11px;font-weight:800;padding:5px}
-    .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:var(--surface);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-width:0}.kpi{min-height:136px;position:relative;overflow:hidden}.kpi-top{display:flex;justify-content:space-between;align-items:center}.kpi-label{color:var(--muted);font-size:11px;font-weight:600}.kpi-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#edf3ee;color:var(--sage)}.kpi-value{font-size:27px;letter-spacing:-1px;font-weight:800;margin:13px 0 5px;line-height:1}.kpi-foot{font-size:10px;color:var(--muted)}.positive{color:#39845a;font-weight:800}.negative{color:var(--coral);font-weight:800}.mini-bars{position:absolute;right:18px;bottom:18px;height:30px;display:flex;align-items:end;gap:4px}.mini-bars span{width:5px;border-radius:5px;background:#9db6a5}.kpi-accent{background:linear-gradient(135deg,#527362,#789180);color:#fff}.kpi-accent .kpi-label,.kpi-accent .kpi-foot{color:#e3eee6}.kpi-accent .kpi-icon{background:#ffffff25;color:#fff}.kpi-accent:after{content:"";position:absolute;width:145px;height:145px;border:1px solid #ffffff27;border-radius:50%;right:-42px;bottom:-84px;box-shadow:0 0 0 13px #ffffff0c,0 0 0 27px #ffffff09}
-    .content-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.9fr);gap:15px}.chart-card{min-height:320px}.card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.card-heading h3{font-size:14px;margin:0;font-weight:800}.muted{color:var(--muted)}.small{font-size:10px}.select{border:0;background:#f5f6f3;padding:8px 11px;border-radius:10px;color:#68716b;font-size:10px;outline:none}.chart-summary{display:flex;align-items:baseline;gap:9px;margin:17px 0 0}.chart-summary strong{font-size:29px;letter-spacing:-1px}.chart-summary span{font-size:10px;color:var(--muted)}.chart-wrap{height:190px;margin-top:12px;position:relative}.side-stack{display:grid;grid-template-rows:1fr 1fr;gap:15px}.condition-card{background:linear-gradient(145deg,#fff,#f8faf7)}.condition-line{display:flex;align-items:center;justify-content:space-between;margin:16px 0 9px}.condition-status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800}.status-chip{background:var(--sage-soft);color:#39845a;padding:6px 9px;border-radius:30px;font-size:10px;font-weight:800}.range-track{height:8px;background:#e9eee9;border-radius:99px;overflow:hidden;margin:11px 0 7px}.range-fill{height:100%;width:56%;border-radius:99px;background:linear-gradient(90deg,#88a894,#527362)}.scale{display:flex;justify-content:space-between;color:#9aa19b;font-size:9px}.device-card{background:linear-gradient(145deg,#527362,#6e8e7d);color:#fff;position:relative;overflow:hidden}.device-card:after{content:"";position:absolute;width:175px;height:175px;border:1px solid #ffffff25;border-radius:50%;right:-60px;bottom:-110px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff09}.device-card .muted{color:#d9e6dc}.device-card h3{margin:0;font-size:14px}.device-status{font-size:28px;font-weight:800;letter-spacing:-1px;margin:19px 0 5px}.device-meta{font-size:10px;color:#e0e9e2}.device-symbol{position:absolute;right:18px;top:17px;width:38px;height:38px;border-radius:13px;background:#ffffff22;display:grid;place-items:center}
-    .lower-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:15px}.control-card{min-height:242px}.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.control-row:last-child{border-bottom:0}.control-label{font-size:11px;font-weight:700}.control-sub{font-size:10px;color:var(--muted);margin-top:4px}.toggle{width:43px;height:24px;border:0;border-radius:99px;background:#d9ded9;padding:3px;transition:.2s}.toggle span{width:18px;height:18px;border-radius:50%;display:block;background:#fff;transition:.2s;box-shadow:0 1px 3px #0002}.toggle.on{background:var(--sage)}.toggle.on span{transform:translateX(19px)}.setpoint{display:flex;align-items:center;gap:8px}.step-btn{width:28px;height:28px;border:0;border-radius:9px;background:#f1f4f0;color:var(--sage);font-weight:800}.setpoint strong{min-width:47px;text-align:center;font-size:14px}.mode-tabs{display:flex;background:#f2f4f1;padding:3px;border-radius:11px;gap:3px}.mode-tabs button{border:0;background:transparent;color:#879088;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800}.mode-tabs button.selected{background:#fff;color:var(--sage);box-shadow:0 2px 6px #23302612}.activity-list{margin-top:10px}.activity-item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}.activity-item:last-child{border:0}.activity-icon{width:33px;height:33px;border-radius:12px;background:#eff4ef;color:var(--sage);display:grid;place-items:center;flex:0 0 auto}.activity-icon.warn{background:var(--coral-soft);color:var(--coral)}.activity-copy{min-width:0;flex:1}.activity-copy strong{display:block;font-size:10px}.activity-copy span{display:block;color:var(--muted);font-size:9px;margin-top:4px}.activity-time{font-size:9px;color:#9ba19c;white-space:nowrap}
-    .table-card{margin-top:15px}.table-scroll{overflow:auto;margin-top:13px}table{border-collapse:collapse;width:100%;min-width:520px}th{text-align:left;color:#969e97;font-size:9px;font-weight:700;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;font-size:10px;border-bottom:1px solid #f2f3f0}tr:last-child td{border:0}.table-badge{padding:5px 8px;border-radius:99px;background:var(--sage-soft);color:#39845a;font-size:9px;font-weight:800}.table-badge.off{background:#f1f2ef;color:#7d857e}.footer{display:flex;justify-content:space-between;color:#9ba19c;font-size:9px;padding:20px 4px 0}.toast{position:fixed;right:24px;bottom:24px;background:#1a1d1b;color:#fff;padding:13px 16px;border-radius:13px;box-shadow:0 10px 30px #0002;z-index:30;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;font-size:11px}.toast.show{opacity:1;transform:translateY(0)}
-    .modal-backdrop{position:fixed;inset:0;background:#17201955;display:none;place-items:center;padding:18px;z-index:20}.modal-backdrop.show{display:grid}.modal{width:min(480px,100%);background:#fff;border-radius:22px;padding:23px;box-shadow:0 20px 60px #0002}.modal h3{font-size:16px;margin:0 0 7px}.modal p{font-size:11px;color:var(--muted);line-height:1.7}.field{display:block;margin-top:15px}.field span{display:block;font-size:10px;font-weight:800;margin-bottom:7px}.field input{width:100%;border:1px solid #e9ede8;background:#fafbf9;border-radius:11px;padding:12px;outline:none;font-size:11px}.field input:focus{border-color:#8aa894}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.btn{border:0;border-radius:11px;padding:10px 14px;font-size:10px;font-weight:800}.btn-secondary{background:#f0f2ef;color:#647068}.btn-primary{background:var(--sage);color:#fff}.helper{padding:10px 12px;border-radius:11px;background:#f3f6f2;color:#65736a;font-size:10px;line-height:1.6;margin-top:13px}.mode-note{font-size:9px;color:var(--muted);margin-top:8px;line-height:1.5}
-    @media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid{grid-template-columns:minmax(0,1.35fr) minmax(250px,.9fr)}}
-    @media(max-width:780px){.app{padding:12px;gap:12px}.sidebar{width:58px;flex-basis:58px;border-radius:21px;padding:13px 6px;top:12px;height:calc(100vh - 24px)}.brand-mark{width:37px;height:37px;margin-bottom:24px}.nav-btn,.bottom-btn{width:42px;height:42px}.main{padding-top:4px}.topbar{align-items:flex-start}.heading h1{font-size:21px}.top-actions{gap:6px}.date-pill{display:none}.content-grid,.lower-grid{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.chart-card{min-height:300px}.chart-wrap{height:175px}}
-    @media(max-width:520px){.app{display:block;padding:13px}.sidebar{position:fixed;left:12px;right:12px;bottom:10px;top:auto;width:auto;height:62px;min-height:0;flex-direction:row;border-radius:22px;padding:7px 12px}.brand-mark{margin:0;width:38px;height:38px}.nav-stack{flex-direction:row;gap:3px}.nav-btn,.bottom-btn{width:39px;height:39px}.nav-spacer,.avatar-mini,.sidebar .bottom-btn.settings{display:none}.main{padding-bottom:83px}.topbar{margin-bottom:19px}.top-actions .live-indicator{padding:9px 10px;font-size:9px}.icon-pill{height:38px;width:38px}.kpi-grid{gap:9px}.kpi{padding:14px;min-height:125px}.kpi-value{font-size:23px}.side-stack{grid-template-columns:1fr}.chart-card,.card{border-radius:18px;padding:16px}.section-title{margin-top:19px}.heading h1{font-size:19px}.footer{gap:10px;flex-direction:column}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring smart cold chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+/* ============ WINDPO PALETTE ============ */
+:root{
+  --bg:#D4D7D6; --card:#FAFBFA; --card-2:#E8ECEB; --hero:#E5EEEC;
+  --tx:#1A1D1C; --tx-soft:#3E4744; --mut:#6E7A77;
+  --bd:rgba(26,29,28,0.08); --bd-strong:rgba(26,29,28,0.16);
+  --ok:#156E84; --warn:#C2820C; --bad:#E85D3F;
+  --acc:#156E84; --olive:#3D5229; --pink:#F4A2D8;
+  --zone:rgba(21,110,132,0.14);
+  --shadow-inset:0 1px 0 rgba(255,255,255,.7) inset;
+  --shadow-sm:0 1px 2px rgba(26,29,28,.04),0 2px 12px rgba(26,29,28,.03);
+}
+[data-theme=dark]{
+  --bg:#0F1417; --card:#171D20; --card-2:#1F282D; --hero:#1B2831;
+  --tx:#E4EAE8; --tx-soft:#A8BAB6; --mut:#7A8F8B;
+  --bd:rgba(228,234,232,0.08); --bd-strong:rgba(228,234,232,0.16);
+  --ok:#4CC3E6; --warn:#FBBF24; --bad:#FF6B61;
+  --acc:#4CC3E6; --olive:#7CB342; --pink:#F4A2D8;
+  --zone:rgba(76,195,230,0.14);
+  --shadow-inset:0 1px 0 rgba(255,255,255,.02) inset;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4),0 2px 12px rgba(0,0,0,.2);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);
+  font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;min-height:100vh;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  opacity:.045;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+[data-theme=dark] body::before{mix-blend-mode:screen;opacity:.03}
+
+/* ============ HEADER ============ */
+header{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:14px 24px;border-bottom:1px solid var(--bd);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:50;
+}
+h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--tx);line-height:1.2}
+.sub{
+  margin:3px 0 0;color:var(--mut);
+  font:600 10px/1.4 'JetBrains Mono',monospace;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.hr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.chip{
+  display:inline-flex;gap:7px;align-items:center;
+  padding:5px 11px;border:1px solid var(--bd);border-radius:99px;
+  background:var(--card);font:500 11px/1 'JetBrains Mono',monospace;
+  color:var(--tx);transition:all .15s ease;
+}
+.chip b{font-weight:700;color:var(--tx)}
+.dot{
+  width:6px;height:6px;border-radius:50%;background:var(--mut);
+  display:inline-block;flex-shrink:0;
+}
+.ok .dot{background:var(--ok);animation:pulseDot 2.4s infinite}
+.bad .dot{background:var(--bad);animation:pulseDot 2.4s infinite}
+.warn .dot{background:var(--warn);animation:pulseDot 2.4s infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
+
+.btn{
+  font:500 12px/1 Inter,sans-serif;color:var(--tx);background:var(--card);
+  border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer;
+  transition:all .15s ease;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.btn:hover{border-color:var(--bd-strong);background:var(--card-2)}
+.btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.on:hover{background:var(--acc);opacity:.9}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ============ LAYOUT ============ */
+main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
+
+/* ============ CARDS ============ */
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;
+  box-shadow:var(--shadow-inset),var(--shadow-sm);
+  position:relative;
+  transition:border-color .2s ease;
+}
+.card h3{
+  margin:0 0 12px;font:700 10px/1.3 Inter,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
+}
+
+/* ============ HERO (Thermometer) ============ */
+.hero{
+  background:
+    radial-gradient(ellipse at 28% 22%,color-mix(in srgb,var(--ok) 8%,transparent),transparent 55%),
+    radial-gradient(ellipse at 78% 82%,color-mix(in srgb,var(--bad) 4%,transparent),transparent 55%),
+    var(--card);
+  border-radius:18px;padding:22px;
+  display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;
+  border:1px solid var(--bd);
+  box-shadow:var(--shadow-inset),var(--shadow-sm);
+  position:relative;
+  transition:border-color .3s,box-shadow .3s;
+}
+.hero::before,.hero::after{
+  content:'';position:absolute;width:14px;height:14px;
+  border:1.5px solid var(--bd-strong);pointer-events:none;
+  transition:border-color .3s;
+}
+.hero::before{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.hero::after{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+
+.hero.alarm{border-color:var(--bad);animation:pl 1.2s infinite}
+.hero.alarm::before,.hero.alarm::after{border-color:var(--bad)}
+@keyframes pl{
+  0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 18%,transparent),var(--shadow-inset),var(--shadow-sm)}
+  50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 8%,transparent),var(--shadow-inset),var(--shadow-sm)}
+}
+
+.hero svg{position:relative;z-index:1;flex-shrink:0}
+.hero > div{position:relative;z-index:1}
+
+#th text{font-size:9.5px;fill:var(--mut);font-family:'JetBrains Mono',monospace}
+#hg{transition:y .6s,height .6s,fill .4s}
+#mk{transition:transform .6s}
+
+.big{
+  font:700 4.5rem/1 'JetBrains Mono',monospace;
+  letter-spacing:-.045em;font-variant-numeric:tabular-nums;
+  color:var(--tx);margin:4px 0 2px;
+}
+.big small{
+  font:600 1.3rem/1 Inter,sans-serif;color:var(--mut);
+  margin-left:5px;letter-spacing:-.02em;
+}
+
+.hero > div > .mut:first-child{
+  font:700 9.5px/1 'JetBrains Mono',monospace;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--mut);
+  display:block;margin-bottom:6px;
+}
+
+.stt{
+  font-weight:600;margin-top:8px;max-width:230px;
+  color:var(--tx-soft);font-size:12px;line-height:1.45;
+}
+.hero.alarm .stt{color:var(--bad)}
+
+.mut{
+  color:var(--mut);font-size:11px;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.01em;
+}
+#ago{margin-top:6px;font-size:10.5px}
+
+/* ============ CHART ============ */
+.chartc{display:flex;flex-direction:column}
+.top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.top h3{margin:0}
+.cw{height:280px;position:relative}
+#win{display:flex;gap:4px;flex-wrap:wrap}
+#win .btn{padding:4px 9px;font-size:10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
+
+/* ============ HUMIDITY ============ */
+.v{
+  font:700 2.2rem/1.1 'JetBrains Mono',monospace;
+  font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  color:var(--tx);
+}
+.bar{
+  height:8px;border-radius:5px;background:var(--card-2);
+  overflow:hidden;margin-top:12px;
+  border:1px solid var(--bd);
+}
+.bar i{
+  display:block;height:100%;width:0;background:var(--ok);
+  transition:width .6s,background .4s;border-radius:5px;
+}
+
+/* ============ PELTIER ============ */
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ice{
+  font-size:2.4rem;display:inline-block;line-height:1;
+  opacity:.45;filter:grayscale(.7);
+  transition:opacity .3s,filter .3s;
+}
+#ice.spin{
+  opacity:1;filter:grayscale(0) drop-shadow(0 0 6px color-mix(in srgb,var(--ok) 40%,transparent));
+  animation:sp 2.4s linear infinite;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.tg{
+  width:100%;margin-top:12px;padding:11px;
+  font-weight:600;font-size:12px;border-radius:9px;
+  transition:all .2s ease;
+}
+.tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tg.on:hover{background:var(--acc);opacity:.9}
+
+.sp-label,.card label.mut{
+  display:block;margin-top:14px;margin-bottom:6px;
+  font:600 10px/1 'JetBrains Mono',monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--mut);
+}
+input[type=range]{width:100%;accent-color:var(--acc);height:4px;margin-top:2px;}
+
+/* ============ STATS ============ */
+.st{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;
+  padding:14px 0;margin:4px 0 12px;
+  border-top:1px solid var(--bd);
+  border-bottom:1px solid var(--bd);
+}
+.st > div{display:flex;flex-direction:column;gap:3px;align-items:center}
+.st b{
+  display:block;font:700 1.5rem/1 'JetBrains Mono',monospace;
+  font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  color:var(--tx);
+}
+.st .mut{
+  font:700 9px/1 'JetBrains Mono',monospace;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+
+/* ============ LOG ============ */
+#lg{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
+#lg li{
+  padding:9px 0;border-bottom:1px solid var(--bd);
+  display:flex;gap:14px;font-size:12px;align-items:baseline;
+  font-family:Inter,sans-serif;
+}
+#lg li:last-child{border-bottom:none}
+#lg time{
+  color:var(--mut);min-width:78px;
+  font:500 10.5px/1 'JetBrains Mono',monospace;
+  font-variant-numeric:tabular-nums;
+}
+#lg .b{color:var(--bad);font-weight:600}
+
+/* ============ DIALOG ============ */
+dialog{
+  background:var(--card);color:var(--tx);
+  border:1px solid var(--bd);border-radius:14px;
+  width:min(440px,92vw);padding:22px;
+  box-shadow:0 24px 64px rgba(0,0,0,.25),var(--shadow-inset);
+}
+dialog::backdrop{background:rgba(15,20,23,.5);backdrop-filter:blur(4px)}
+dialog h3{margin:0 0 4px;font:800 17px/1.2 Inter,sans-serif;letter-spacing:-.02em;}
+dialog label{
+  display:block;margin:12px 0 4px;
+  font:600 10px/1.3 Inter,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mut);
+}
+dialog label:first-child{
+  display:flex;align-items:center;gap:8px;
+  text-transform:none;letter-spacing:0;
+  font:500 12.5px/1.4 Inter,sans-serif;
+  color:var(--tx);margin:0 0 14px;
+}
+dialog input[type=text],dialog input[type=password],dialog input[type=number]{
+  width:100%;padding:9px 11px;
+  border:1px solid var(--bd);border-radius:8px;
+  background:var(--card-2);color:var(--tx);
+  font:500 13px/1.4 'JetBrains Mono',monospace;
+  transition:all .15s;
+}
+dialog input[type=text]:focus,dialog input[type=password]:focus,dialog input[type=number]:focus{
+  outline:none;border-color:var(--acc);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent);
+}
+dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
+
+/* ============ RESPONSIVE ============ */
+@media(min-width:640px){
+  main{grid-template-columns:1fr 1fr}
+  .hero,.chartc,.logc{grid-column:1/-1}
+}
+@media(min-width:1000px){
+  main{grid-template-columns:310px 1fr 1fr 1fr}
+  .hero{grid-column:1;grid-row:span 2;flex-direction:column;justify-content:center;padding:26px 20px;}
+  .chartc{grid-column:2/-1}
+  .logc{grid-column:1/-1}
+  .stt{text-align:center;max-width:none}
+  .hero > div{text-align:center}
+  .hero > div > .mut:first-child{text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--bd-strong);border-radius:3px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar" aria-label="Navigasi utama">
-    <div class="brand-mark" title="Frostlink"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M4 6l16 12M20 6L4 18M7 3l5 3 5-3M7 21l5-3 5 3M2 9l5-1 1-5M22 15l-5 1-1 5M22 9l-5-1-1-5M2 15l5 1 1 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-    <nav class="nav-stack">
-      <button class="nav-btn active" title="Overview" data-scroll="overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="3" width="8" height="5" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="10" width="8" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.7"/></svg></button>
-      <button class="nav-btn" title="Analytics" data-scroll="analytics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h17M7 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="nav-btn" title="Device" data-scroll="device"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" stroke-width="1.7"/><path d="M9 7h6M9 11h6M9 15h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-    </nav>
-    <div class="nav-spacer"></div>
-    <button class="bottom-btn settings" id="openSettings" title="Pengaturan koneksi"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 15 .1.1 1.1.9-1.1 2-1.3-.5a8 8 0 0 1-1.5.9l-.2 1.4h-2.3l-.3-1.4a8 8 0 0 1-1.6-.9l-1.3.5-1.1-2 1.1-.9a7 7 0 0 1 0-1.8l-1.1-.9 1.1-2 1.3.5a8 8 0 0 1 1.6-.9l.3-1.4h2.3l.2 1.4a8 8 0 0 1 1.5.9l1.3-.5 1.1 2-1.1.9a7 7 0 0 1-.1 1.7Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg></button>
-    <div class="avatar-mini">SC</div>
-  </aside>
 
-  <main class="main" id="overview">
-    <header class="topbar">
-      <div class="heading"><div class="eyebrow">IoT monitoring workspace</div><h1>Smart Cold Chain</h1><p>Pantau kondisi penyimpanan dingin, dari mana saja.</p></div>
-      <div class="top-actions">
-        <div class="live-indicator" id="connectionPill"><span class="pulse" id="connectionDot"></span><span id="connectionText">Demo mode</span></div>
-        <button class="icon-pill" id="exportBtn" title="Unduh data CSV"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button class="icon-pill" id="settingsTop" title="Pengaturan"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.8-.1 1.7 1.7 0 0 0-.9 1.5v.2H9v-.2a1.7 1.7 0 0 0-.9-1.5 1.7 1.7 0 0 0-1.8.1l-.2.1-1.8-3.1.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-.9H3v-3.6h.2a1.7 1.7 0 0 0 1.5-.9 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8.1A1.7 1.7 0 0 0 9 3.1v-.2h6v.2a1.7 1.7 0 0 0 .9 1.5 1.7 1.7 0 0 0 1.8-.1l.2-.1 1.8 3.1-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5.9h.2V14h-.2a1.7 1.7 0 0 0-1.4 1Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></button>
-      </div>
-    </header>
+<header>
+  <div>
+    <h1>Monitoring smart cold chain</h1>
+    <p class="sub">ESP32 dengan pendingin Peltier</p>
+  </div>
+  <div class="hr">
+    <span class="chip" id="cc"><i class="dot"></i><span id="ct">Belum terhubung</span></span>
+    <span class="chip">Perangkat: <b id="dev">-</b></span>
+    <button class="btn" id="snd" title="Bunyi saat alarm">🔔 Bunyi</button>
+    <button class="btn" id="thm">Tema</button>
+    <button class="btn" id="set">Pengaturan</button>
+  </div>
+</header>
 
-    <div class="kpi-grid">
-      <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Temperature</span><span class="kpi-icon">❄</span></div><div class="kpi-value" id="temperatureValue">4.5°C</div><div class="kpi-foot"><span class="positive" id="temperatureTrend">● Stabil</span> <span>· suhu ruang</span></div><div class="mini-bars"><span style="height:14px"></span><span style="height:22px"></span><span style="height:17px"></span><span style="height:28px"></span><span style="height:21px"></span></div></article>
-      <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Humidity</span><span class="kpi-icon">◌</span></div><div class="kpi-value" id="humidityValue">65%</div><div class="kpi-foot">Kelembapan relatif</div><div class="mini-bars"><span style="height:18px"></span><span style="height:24px"></span><span style="height:15px"></span><span style="height:27px"></span><span style="height:22px"></span></div></article>
-      <article class="card kpi"><div class="kpi-top"><span class="kpi-label">Peltier Cooler</span><span class="kpi-icon">⟳</span></div><div class="kpi-value" id="peltierValue">ON</div><div class="kpi-foot" id="peltierSub">Pendinginan aktif</div><div class="mini-bars"><span style="height:27px"></span><span style="height:20px"></span><span style="height:26px"></span><span style="height:15px"></span><span style="height:22px"></span></div></article>
-      <article class="card kpi kpi-accent"><div class="kpi-top"><span class="kpi-label">Storage condition</span><span class="kpi-icon">✓</span></div><div class="kpi-value" id="conditionValue">Normal</div><div class="kpi-foot" id="conditionSub">Suhu berada dalam rentang target</div></article>
+<main>
+  <section class="hero" id="tc">
+    <svg id="th" viewBox="0 0 130 280" width="130" height="280" role="img" aria-label="Termometer dengan zona aman">
+      <rect x="55" y="10" width="20" height="260" rx="10" fill="var(--card-2)" stroke="var(--bd)"/>
+      <rect id="zone" x="55" width="20" fill="var(--zone)"/>
+      <rect id="hg" x="59" width="12" rx="6" y="270" height="0" fill="var(--ok)"/>
+      <g id="ticks"></g>
+      <g id="mk" style="transform:translateY(270px)"><path d="M82 0l12-7v14z" fill="var(--tx)"/></g>
+    </svg>
+    <div>
+      <div class="mut">Suhu dalam kotak</div>
+      <div class="big"><span id="sv">--</span><small>°C</small></div>
+      <div class="stt" id="stt">Menunggu data</div>
+      <div class="mut" id="ago"></div>
     </div>
+  </section>
 
-    <div class="section-title" id="analytics"><div><h2>Temperature analytics</h2><p>Perubahan suhu penyimpanan secara berkala</p></div><select class="select" id="rangeSelect" aria-label="Rentang grafik"><option value="6">6 jam terakhir</option><option value="12">12 jam terakhir</option><option value="24" selected>24 jam terakhir</option></select></div>
-    <section class="content-grid">
-      <article class="card chart-card">
-        <div class="card-heading"><div><h3>Temperature history</h3><div class="small muted" style="margin-top:5px">Pembacaan sensor suhu · °C</div></div><span class="status-chip">Live trend</span></div>
-        <div class="chart-summary"><strong id="chartCurrent">4.5°C</strong><span>pembacaan terbaru</span></div>
-        <div class="chart-wrap"><canvas id="temperatureChart" aria-label="Grafik histori suhu"></canvas></div>
-      </article>
-      <div class="side-stack">
-        <article class="card condition-card"><div class="card-heading"><div><h3>Storage condition</h3><div class="small muted" style="margin-top:5px">Terhadap setpoint saat ini</div></div><span class="kpi-icon">⌁</span></div><div class="condition-line"><span class="condition-status"><span class="pulse"></span><span id="conditionStatusText">Within range</span></span><span class="status-chip" id="setpointBadge">Target 4°C</span></div><div class="range-track"><div class="range-fill" id="rangeFill"></div></div><div class="scale"><span>0°C</span><span>Rentang ilustratif</span><span>10°C</span></div></article>
-        <article class="card device-card" id="device"><div class="device-symbol">⌁</div><div class="eyebrow" style="color:#dce8df">Device overview</div><h3 style="margin-top:7px">ESP32 Controller</h3><div class="device-status" id="deviceStatus">Connected</div><div class="device-meta" id="lastUpdate">Last update · baru saja</div><div style="display:flex;gap:7px;margin-top:16px"><span class="status-chip" style="background:#ffffff20;color:#fff" id="modeBadge">AUTO MODE</span><span class="status-chip" style="background:#ffffff20;color:#fff">Wi-Fi</span></div></article>
-      </div>
-    </section>
+  <section class="card chartc">
+    <div class="top"><h3>Riwayat suhu dan kelembapan</h3><div class="row" id="win"></div></div>
+    <div class="cw"><canvas id="ch"></canvas></div>
+  </section>
 
-    <div class="section-title"><div><h2>Device controls</h2><p>Pengaturan operasi aktuator pendingin</p></div><span class="small muted">ESP32 · Peltier module</span></div>
-    <section class="lower-grid">
-      <article class="card control-card">
-        <div class="card-heading"><div><h3>Cooling control</h3><div class="small muted" style="margin-top:5px">Atur target suhu dan mode pengendalian</div></div><span class="kpi-icon">❄</span></div>
-        <div class="control-row"><div><div class="control-label">Control mode</div><div class="control-sub">Otomatis mengikuti setpoint atau kontrol manual</div></div><div class="mode-tabs"><button class="selected" id="autoMode">AUTO</button><button id="manualMode">MANUAL</button></div></div>
-        <div class="control-row"><div><div class="control-label">Temperature setpoint</div><div class="control-sub">Target suhu penyimpanan</div></div><div class="setpoint"><button class="step-btn" id="setMinus">−</button><strong id="setpointValue">4.0°C</strong><button class="step-btn" id="setPlus">+</button></div></div>
-        <div class="control-row"><div><div class="control-label">Peltier actuator</div><div class="control-sub" id="actuatorDescription">Dikendalikan otomatis oleh ESP32</div></div><button class="toggle on" id="peltierToggle" aria-label="Peltier on/off" disabled><span></span></button></div>
-        <div class="mode-note" id="controlNote">Mode AUTO: logika kontrol suhu sebaiknya berjalan langsung di ESP32 agar tetap aktif saat internet terputus. Kontrol di dashboard akan mengirim setpoint ke API bila sudah dikonfigurasi.</div>
-      </article>
-      <article class="card">
-        <div class="card-heading"><div><h3>Recent activity</h3><div class="small muted" style="margin-top:5px">Aktivitas dan peringatan sistem</div></div><span class="kpi-icon">◷</span></div>
-        <div class="activity-list" id="activityList"><div class="activity-item"><div class="activity-icon">✓</div><div class="activity-copy"><strong>System initialized</strong><span>Dashboard siap menampilkan data simulasi</span></div><div class="activity-time">Now</div></div><div class="activity-item"><div class="activity-icon">❄</div><div class="activity-copy"><strong>Peltier status · ON</strong><span>Pendinginan aktif</span></div><div class="activity-time">09:42</div></div><div class="activity-item"><div class="activity-icon">⌁</div><div class="activity-copy"><strong>Sensor reading received</strong><span>Temperature 4.5°C · Humidity 65%</span></div><div class="activity-time">09:40</div></div></div>
-      </article>
-    </section>
+  <section class="card">
+    <h3>Kelembapan</h3>
+    <div class="v" id="hv">--</div>
+    <div class="bar"><i id="hb"></i></div>
+  </section>
 
-    <article class="card table-card"><div class="card-heading"><div><h3>Recent telemetry</h3><div class="small muted" style="margin-top:5px">Riwayat pembacaan sensor terbaru</div></div><button class="link-btn" id="exportTableBtn">Export CSV ↗</button></div><div class="table-scroll"><table><thead><tr><th>TIME</th><th>TEMPERATURE</th><th>HUMIDITY</th><th>PELTIER</th><th>CONDITION</th></tr></thead><tbody id="telemetryRows"><tr><td>09:42:18</td><td>4.5°C</td><td>65%</td><td><span class="table-badge">ON</span></td><td><span class="table-badge">Normal</span></td></tr></tbody></table></div></article>
-    <footer class="footer"><span>FROSTLINK · SMART COLD CHAIN MONITORING</span><span>Dashboard prototype · Data simulasi sampai API dikonfigurasi</span></footer>
-  </main>
-</div>
-<div class="toast" id="toast" role="status"></div>
-<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modal"><h3 id="settingsTitle">Connect your cloud API</h3><p>Masukkan alamat backend publik yang menyediakan endpoint telemetry. Jangan masukkan password broker atau secret key privat di dashboard publik.</p><label class="field"><span>API base URL</span><input id="apiUrlInput" type="url" placeholder="https://api-domain-kamu.com" autocomplete="url"></label><div class="helper"><strong>Format endpoint yang dibutuhkan</strong><br>GET <code>/api/telemetry/latest</code><br>GET <code>/api/telemetry/history?range=24h</code><br>POST <code>/api/control</code></div><p class="mode-note">Kosongkan alamat API untuk kembali ke mode simulasi. Detail format JSON tersedia di file README dalam paket dashboard.</p><div class="modal-actions"><button class="btn btn-secondary" id="closeSettings">Tutup</button><button class="btn btn-primary" id="saveSettings">Simpan & hubungkan</button></div></div></div>
+  <section class="card">
+    <h3>Pendingin Peltier</h3>
+    <div class="row"><span id="ice">❄</span><div><div class="v" id="pst" style="font-size:1.5rem">--</div></div></div>
+    <button class="btn tg" id="tgl">Nyalakan Peltier</button>
+    <label class="mut" for="sp" style="display:block;margin-top:12px">Target suhu: <b id="spv">5.0</b> °C</label>
+    <input type="range" id="sp" min="0" max="15" step="0.5" value="5">
+  </section>
+
+  <section class="card">
+    <h3>Ringkasan pada rentang waktu terpilih</h3>
+    <div class="st"><div><b id="mn">--</b><span class="mut">terendah</span></div><div><b id="av">--</b><span class="mut">rata-rata</span></div><div><b id="mx">--</b><span class="mut">tertinggi</span></div></div>
+    <div class="row" style="margin-top:12px"><span class="mut"><b id="msgs">0</b> data diterima</span><button class="btn" id="csv">Unduh CSV</button><button class="btn" id="clr">Hapus riwayat</button></div>
+  </section>
+
+  <section class="card logc">
+    <h3>Catatan kejadian</h3>
+    <ul id="lg"><li><time>--</time><span>Belum ada kejadian.</span></li></ul>
+  </section>
+</main>
+
+<dialog id="dlg"><h3 style="margin:0 0 6px">Pengaturan</h3><div id="fm"></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" id="cancel">Batal</button><button class="btn on" id="save">Simpan dan sambungkan</button></div>
+</dialog>
+
 <script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const state = { apiBase: localStorage.getItem('frostlink_api_base') || '', mode: 'AUTO', setpoint: 4, peltier: true, temperature: 4.5, humidity: 65, history: [], telemetry: [], timer: null, chart: null, lastUpdate: new Date() };
-  const nowLabel = () => new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  const toast = (message) => { const el=$('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),2800); };
-  const isOutOfRange = (temp) => temp > state.setpoint + 2 || temp < state.setpoint - 2;
-  const conditionText = (temp) => isOutOfRange(temp) ? 'Perlu perhatian' : 'Normal';
-  const addTelemetry = (temp,hum,peltier) => { const row={timestamp:new Date(),temperature:Number(temp),humidity:Number(hum),peltier:peltier?'ON':'OFF',condition:conditionText(Number(temp))}; state.telemetry.unshift(row); state.telemetry=state.telemetry.slice(0,12); renderTable(); };
-  const renderTable = () => { $('telemetryRows').innerHTML=state.telemetry.slice(0,7).map(r=>`<tr><td>${r.timestamp.toLocaleTimeString('id-ID')}</td><td>${r.temperature.toFixed(1)}°C</td><td>${Math.round(r.humidity)}%</td><td><span class="table-badge ${r.peltier==='OFF'?'off':''}">${r.peltier}</span></td><td><span class="table-badge ${r.condition!=='Normal'?'off':''}">${r.condition}</span></td></tr>`).join('') || '<tr><td colspan="5">Belum ada data telemetry.</td></tr>'; };
-  const addActivity = (title,detail,warn=false) => { const item=document.createElement('div'); item.className='activity-item'; item.innerHTML=`<div class="activity-icon ${warn?'warn':''}">${warn?'!':'✓'}</div><div class="activity-copy"><strong></strong><span></span></div><div class="activity-time">Now</div>`; item.querySelector('strong').textContent=title; item.querySelector('span').textContent=detail; $('activityList').prepend(item); while($('activityList').children.length>4)$('activityList').lastElementChild.remove(); };
-  function render(data={}) {
-    if(Number.isFinite(Number(data.temperature))) state.temperature=Number(data.temperature);
-    if(Number.isFinite(Number(data.humidity))) state.humidity=Number(data.humidity);
-    if(typeof data.peltier==='boolean') state.peltier=data.peltier;
-    if(typeof data.peltier==='string') state.peltier=data.peltier.toUpperCase()==='ON';
-    if(data.mode==='AUTO'||data.mode==='MANUAL') state.mode=data.mode;
-    if(Number.isFinite(Number(data.setpoint))) state.setpoint=Number(data.setpoint);
-    const temp=state.temperature, status=conditionText(temp);
-    $('temperatureValue').textContent=temp.toFixed(1)+'°C'; $('chartCurrent').textContent=temp.toFixed(1)+'°C'; $('humidityValue').textContent=Math.round(state.humidity)+'%'; $('peltierValue').textContent=state.peltier?'ON':'OFF'; $('peltierSub').textContent=state.peltier?'Pendinginan aktif':'Pendinginan berhenti';
-    $('conditionValue').textContent=status; $('conditionSub').textContent=status==='Normal'?'Suhu berada dalam rentang target':'Periksa suhu dan sistem pendingin'; $('conditionStatusText').textContent=status==='Normal'?'Within range':'Outside target'; $('setpointBadge').textContent='Target '+state.setpoint.toFixed(1)+'°C'; $('rangeFill').style.width=Math.max(4,Math.min(100,temp*10))+'%';
-    $('deviceStatus').textContent=data.deviceOnline===false?'Offline':'Connected'; $('lastUpdate').textContent='Last update · '+(data.timestamp?new Date(data.timestamp).toLocaleTimeString('id-ID'):nowLabel()); $('modeBadge').textContent=state.mode+' MODE'; $('setpointValue').textContent=state.setpoint.toFixed(1)+'°C';
-    $('autoMode').classList.toggle('selected',state.mode==='AUTO'); $('manualMode').classList.toggle('selected',state.mode==='MANUAL'); $('peltierToggle').classList.toggle('on',state.peltier); $('peltierToggle').disabled=state.mode==='AUTO'; $('actuatorDescription').textContent=state.mode==='AUTO'?'Dikendalikan otomatis oleh ESP32':'Kontrol manual dari dashboard';
-    $('temperatureTrend').textContent=status==='Normal'?'● Stabil':'● Perlu cek'; $('temperatureTrend').className=status==='Normal'?'positive':'negative';
+const $=s=>document.querySelector(s);
+const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let C=Object.assign({demo:true,url:'',user:'',pass:'',min:2,max:8,tData:'coldchain/data',tSet:'coldchain/peltier/set',tSp:'coldchain/setpoint',tSt:'coldchain/status',theme:'light',sound:false,win:300},ls.g('cfg')||{});
+let H=ls.g('hist')||[],cl=null,sim=null,last=0,alarm=false,n=0,pel=false,man=false,ac=null;
+const LO=-5,HI=20,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
+
+/* termometer */
+for(let v=LO;v<=HI;v+=5)$('#ticks').insertAdjacentHTML('beforeend',`<text x="30" y="${Y(v)+3}" text-anchor="end">${v}°</text><line x1="48" x2="55" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mut)"/>`);
+function zone(){const a=Y(C.max),b=Y(C.min);$('#zone').setAttribute('y',a);$('#zone').setAttribute('height',b-a)}
+
+/* grafik */
+const ch=new Chart($('#ch'),{type:'line',data:{labels:[],datasets:[
+ {label:'Suhu (°C)',data:[],borderColor:'#2A7B8E',backgroundColor:'rgba(42,123,142,0.14)',fill:true,tension:.35,pointRadius:0,pointHoverRadius:4,borderWidth:2,yAxisID:'y'},
+ {label:'Kelembapan (%)',data:[],borderColor:'#7A9F6E',tension:.35,pointRadius:0,pointHoverRadius:4,borderWidth:1.8,borderDash:[4,3],yAxisID:'y1'},
+ {label:'Batas bawah',data:[],borderColor:'#E85D3F',borderDash:[5,5],pointRadius:0,borderWidth:1,yAxisID:'y'},
+ {label:'Batas atas',data:[],borderColor:'#E85D3F',borderDash:[5,5],pointRadius:0,borderWidth:1,yAxisID:'y'}]},
+ options:{animation:false,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+ plugins:{
+   legend:{position:'bottom',labels:{boxWidth:8,boxHeight:8,usePointStyle:true,pointStyle:'rect',padding:14,font:{family:'Inter',size:11,weight:'500'}}},
+   tooltip:{backgroundColor:'#1A1D1C',padding:10,cornerRadius:8,titleFont:{size:11,family:'JetBrains Mono'},bodyFont:{size:11,family:'JetBrains Mono'},displayColors:true,boxPadding:4}
+ },
+ scales:{
+   x:{ticks:{maxTicksLimit:7,font:{family:'JetBrains Mono',size:10}},grid:{}},
+   y:{title:{display:true,text:'°C',font:{family:'Inter',size:10,weight:'600'}},grid:{},ticks:{font:{family:'JetBrains Mono',size:10}}},
+   y1:{position:'right',title:{display:true,text:'%',font:{family:'Inter',size:10,weight:'600'}},grid:{drawOnChartArea:false},ticks:{font:{family:'JetBrains Mono',size:10}}}
+ }}});
+function chTheme(){
+  const m=cv('--mut'),g=cv('--bd');
+  ch.options.color=m;
+  for(const k in ch.options.scales){
+    const s=ch.options.scales[k];
+    s.ticks=Object.assign(s.ticks||{},{color:m});
+    s.grid.color=k==='y1'?'transparent':g;
+    if(s.title)s.title.color=m;
   }
-  function seedHistory(){ const labels=[];const values=[];const base=new Date();for(let i=23;i>=0;i--){const d=new Date(base.getTime()-i*3600000);labels.push(d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));values.push(Number((4.4+Math.sin(i*.48)*.35+(Math.random()-.5)*.22).toFixed(1)));}state.history=labels.map((label,i)=>({label,value:values[i]})); }
-  function createChart(){ const ctx=$('temperatureChart');if(!window.Chart){ctx.parentElement.innerHTML='<p class="muted small">Grafik memerlukan koneksi internet untuk memuat Chart.js.</p>';return;}state.chart=new Chart(ctx,{type:'line',data:{labels:state.history.map(x=>x.label),datasets:[{data:state.history.map(x=>x.value),borderColor:'#527362',backgroundColor:'rgba(82,115,98,.12)',fill:true,tension:.38,borderWidth:2.4,pointRadius:0,pointHoverRadius:4,pointHoverBackgroundColor:'#527362'}]},options:{maintainAspectRatio:false,responsive:true,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a1d1b',padding:10,displayColors:false,callbacks:{label:(c)=>c.parsed.y.toFixed(1)+' °C'}}},scales:{x:{grid:{display:false},ticks:{color:'#9ba19c',font:{family:'Plus Jakarta Sans',size:9},maxTicksLimit:7}},y:{suggestedMin:2,suggestedMax:8,grid:{color:'#eef1ed',drawBorder:false},ticks:{color:'#9ba19c',font:{family:'Plus Jakarta Sans',size:9},callback:(v)=>v+'°'}}}}}); }
-  function updateChart(){ if(!state.chart)return; const range=Number($('rangeSelect').value);const points=state.history.slice(-range);state.chart.data.labels=points.map(x=>x.label);state.chart.data.datasets[0].data=points.map(x=>x.value);state.chart.update('none'); }
-  async function apiRequest(path,options={}){const base=state.apiBase.replace(/\/$/,'');if(!base)throw new Error('API belum dikonfigurasi');const response=await fetch(base+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});if(!response.ok)throw new Error('API merespons '+response.status);return response.status===204?null:response.json();}
-  async function pollLive(){try{const data=await apiRequest('/api/telemetry/latest');const oldMode=state.mode,oldPeltier=state.peltier;render(data);state.lastUpdate=new Date();addTelemetry(state.temperature,state.humidity,state.peltier);state.history.push({label:nowLabel().slice(0,5),value:state.temperature});state.history=state.history.slice(-48);updateChart();$('connectionText').textContent='Live cloud';$('connectionDot').style.background='#59a575';$('deviceStatus').textContent=data.deviceOnline===false?'Offline':'Connected';if(oldMode!==state.mode||oldPeltier!==state.peltier)addActivity('Device state updated','Data diterima dari cloud API');}catch(err){$('connectionText').textContent='API tidak terhubung';$('connectionDot').style.background='#c65e55';$('deviceStatus').textContent='No connection';}}
-  async function sendControl(){if(!state.apiBase){toast('Mode demo: perintah belum dikirim ke ESP32');return;}try{await apiRequest('/api/control',{method:'POST',body:JSON.stringify({mode:state.mode,peltier:state.peltier?'ON':'OFF',setpoint:state.setpoint})});toast('Perintah berhasil dikirim ke server');}catch(e){toast('Gagal mengirim perintah: '+e.message);}}
-  function demoTick(){if(state.apiBase)return;const drift=(Math.random()-.54)*.22;state.temperature=Number(Math.max(2.8,Math.min(7.5,state.temperature+drift)).toFixed(1));state.humidity=Number(Math.max(58,Math.min(72,state.humidity+(Math.random()-.5)*1.5)).toFixed(0));if(state.mode==='AUTO'){if(state.temperature>state.setpoint+.5)state.peltier=true;else if(state.temperature<state.setpoint-.5)state.peltier=false;}render();addTelemetry(state.temperature,state.humidity,state.peltier);state.history.push({label:nowLabel().slice(0,5),value:state.temperature});state.history=state.history.slice(-48);updateChart();if(isOutOfRange(state.temperature))addActivity('Temperature warning','Pembacaan '+state.temperature.toFixed(1)+'°C berada di luar rentang ilustratif',true);}
-  function start(){if(state.timer)clearInterval(state.timer);if(state.apiBase){$('connectionText').textContent='Connecting...';pollLive();state.timer=setInterval(pollLive,5000);}else{$('connectionText').textContent='Demo mode';$('connectionDot').style.background='#59a575';state.timer=setInterval(demoTick,4000);}}
-  function openSettings(){$('apiUrlInput').value=state.apiBase;$('settingsModal').classList.add('show');}function closeSettings(){$('settingsModal').classList.remove('show');}
-  $('openSettings').onclick=openSettings;$('settingsTop').onclick=openSettings;$('closeSettings').onclick=closeSettings;$('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings();});
-  $('saveSettings').onclick=()=>{const value=$('apiUrlInput').value.trim();if(value&&!/^https?:\/\//i.test(value)){toast('Gunakan URL yang diawali https:// atau http://');return;}state.apiBase=value;localStorage.setItem('frostlink_api_base',value);closeSettings();start();toast(value?'Mencoba menghubungkan ke cloud API':'Kembali ke mode simulasi');};
-  $('autoMode').onclick=()=>{state.mode='AUTO';render();sendControl();addActivity('Control mode changed','Mode otomatis diaktifkan');};$('manualMode').onclick=()=>{state.mode='MANUAL';render();sendControl();addActivity('Control mode changed','Mode manual diaktifkan');};
-  $('peltierToggle').onclick=()=>{if(state.mode!=='MANUAL')return;state.peltier=!state.peltier;render();sendControl();addActivity('Peltier command',state.peltier?'Perintah ON dikirim':'Perintah OFF dikirim');};
-  $('setMinus').onclick=()=>{state.setpoint=Math.max(-10,Number((state.setpoint-.5).toFixed(1)));render();sendControl();};$('setPlus').onclick=()=>{state.setpoint=Math.min(20,Number((state.setpoint+.5).toFixed(1)));render();sendControl();};$('rangeSelect').onchange=updateChart;
-  function exportCSV(){const rows=[['timestamp','temperature_c','humidity_percent','peltier','condition'],...state.telemetry.map(r=>[r.timestamp.toISOString(),r.temperature,r.humidity,r.peltier,r.condition])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='frostlink-telemetry.csv';a.click();URL.revokeObjectURL(a.href);toast('File CSV berhasil disiapkan');}
-  $('exportBtn').onclick=exportCSV;$('exportTableBtn').onclick=exportCSV;
-  document.querySelectorAll('[data-scroll]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById(btn.dataset.scroll).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));}));
-  seedHistory();createChart();render();addTelemetry(state.temperature,state.humidity,state.peltier);start();
-})();
+  if(ch.options.plugins.legend.labels)ch.options.plugins.legend.labels.color=m;
+  ch.update();
+}
+
+[[60,'1 menit'],[300,'5 menit'],[900,'15 menit'],[0,'Semua']].forEach(([w,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.dataset.w=w;b.onclick=()=>{C.win=w;ls.s('cfg',C);render()};$('#win').appendChild(b)});
+
+function render(){
+ document.querySelectorAll('#win button').forEach(b=>b.classList.toggle('on',+b.dataset.w===C.win));
+ const D=C.win?H.filter(p=>p.t>=Date.now()-C.win*1000):H;
+ ch.data.labels=D.map(p=>new Date(p.t).toLocaleTimeString('id-ID'));
+ ch.data.datasets[0].data=D.map(p=>p.s);ch.data.datasets[1].data=D.map(p=>p.h);
+ ch.data.datasets[2].data=D.map(()=>C.min);ch.data.datasets[3].data=D.map(()=>C.max);ch.update();
+ if(D.length){const v=D.map(p=>p.s);$('#mn').textContent=Math.min(...v).toFixed(1);$('#mx').textContent=Math.max(...v).toFixed(1);$('#av').textContent=(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1)}
+ else['#mn','#mx','#av'].forEach(i=>$(i).textContent='--');
+}
+
+/* kejadian dan bunyi */
+function log(m,bad){const li=document.createElement('li');li.innerHTML=`<time>${new Date().toLocaleTimeString('id-ID')}</time><span class="${bad?'b':''}"></span>`;li.lastChild.textContent=m;const u=$('#lg');if(u.children.length===1&&u.textContent.includes('Belum'))u.innerHTML='';u.prepend(li);while(u.children.length>40)u.lastChild.remove()}
+function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.4)}catch(e){}}
+
+/* data masuk */
+function onData(d){
+ const s=+d.suhu,h=+d.kelembapan;if(isNaN(s))return;
+ pel=String(d.peltier).toUpperCase()==='ON';last=Date.now();n++;
+ H.push({t:last,s,h,p:pel});if(H.length>600)H.shift();ls.s('hist',H);
+ const bad=s<C.min||s>C.max,warn=!bad&&(s<C.min+1||s>C.max-1),col=bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
+ const y=Y(s);$('#hg').setAttribute('y',y);$('#hg').setAttribute('height',270-y);$('#hg').setAttribute('fill',col);$('#mk').style.transform=`translateY(${y}px)`;
+ $('#sv').textContent=s.toFixed(1);$('#sv').style.color=col;
+ $('#stt').textContent=bad?(s<C.min?`Terlalu dingin, di bawah ${C.min} °C`:`Terlalu hangat, di atas ${C.max} °C`):warn?'Mendekati batas aman':`Dalam rentang aman ${C.min} sampai ${C.max} °C`;
+ $('#hv').textContent=h.toFixed(0)+'%';$('#hb').style.width=Math.min(100,h)+'%';
+ $('#pst').textContent=pel?'Menyala':'Mati';$('#ice').classList.toggle('spin',pel);
+ $('#tgl').classList.toggle('on',pel);$('#tgl').textContent=pel?'Matikan Peltier':'Nyalakan Peltier';
+ $('#tc').classList.toggle('alarm',bad);
+ if(bad!==alarm){alarm=bad;log(bad?`Suhu ${s.toFixed(1)} °C di luar rentang ${C.min} sampai ${C.max} °C`:`Suhu kembali normal (${s.toFixed(1)} °C)`,bad);if(bad&&C.sound)beep()}
+ $('#msgs').textContent=n;render();
+}
+
+/* koneksi */
+function setConn(k,t){$('#cc').className='chip '+k;$('#ct').textContent=t}
+const st={s:6,h:62,sp:5};
+function startSim(){sim=setInterval(()=>{
+ if(!man)pel=st.s>st.sp+1?true:st.s<st.sp-1?false:pel;
+ st.s+=(pel?-.3:.22)+(Math.random()-.5)*.25;if(Math.random()<.015)st.s+=2.2;st.s=Math.max(-4,Math.min(19,st.s));
+ st.h=Math.max(35,Math.min(88,st.h+(Math.random()-.5)*2));
+ onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF'})},1500)}
+function connect(){
+ if(cl){cl.end(true);cl=null}clearInterval(sim);
+ if(C.demo){setConn('warn','Mode demo (data simulasi)');$('#dev').textContent='simulasi';startSim();return}
+ if(!C.url){setConn('bad','Isi pengaturan broker dulu');return}
+ setConn('warn','Menghubungkan…');
+ cl=mqtt.connect(C.url,{username:C.user,password:C.pass,clientId:'dash_'+Math.random().toString(16).slice(2,8),reconnectPeriod:3000});
+ cl.on('connect',()=>{setConn('ok','Terhubung ke broker');cl.subscribe([C.tData,C.tSt])});
+ cl.on('reconnect',()=>setConn('warn','Menyambung ulang…'));
+ cl.on('close',()=>setConn('bad','Terputus dari broker'));
+ cl.on('error',e=>log('Kesalahan MQTT: '+e.message,true));
+ cl.on('message',(t,m)=>{const x=m.toString();if(t===C.tSt){$('#dev').textContent=x;log('Perangkat '+x,x==='offline');return}try{onData(JSON.parse(x))}catch(e){log('Format data tidak dikenali: '+x,true)}});
+}
+
+/* kontrol */
+$('#tgl').onclick=()=>{const v=!pel;if(C.demo){pel=v;man=true;onData({suhu:st.s,kelembapan:st.h,peltier:v?'ON':'OFF'})}else if(cl&&cl.connected){cl.publish(C.tSet,v?'ON':'OFF')}else return log('Perintah gagal: belum terhubung',true);log('Perintah Peltier '+(v?'ON':'OFF')+' dikirim')};
+$('#sp').oninput=e=>$('#spv').textContent=(+e.target.value).toFixed(1);
+$('#sp').onchange=e=>{const v=+e.target.value;st.sp=v;man=false;if(!C.demo&&cl&&cl.connected)cl.publish(C.tSp,String(v));log(`Target suhu diubah ke ${v.toFixed(1)} °C`)};
+$('#snd').onclick=()=>{C.sound=!C.sound;$('#snd').classList.toggle('on',C.sound);ls.s('cfg',C);if(C.sound)beep()};
+$('#clr').onclick=()=>{H=[];ls.s('hist',H);n=0;$('#msgs').textContent=0;render()};
+$('#csv').onclick=()=>{const r=['waktu,suhu_c,kelembapan_persen,peltier',...H.map(p=>[new Date(p.t).toISOString(),p.s.toFixed(2),p.h.toFixed(1),p.p?'ON':'OFF'].join(','))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='riwayat-coldchain.csv';a.click()};
+function theme(){document.documentElement.dataset.theme=C.theme;chTheme()}
+$('#thm').onclick=()=>{C.theme=C.theme==='dark'?'light':'dark';ls.s('cfg',C);theme()};
+
+/* pengaturan */
+const F=[['url','URL WebSocket broker (wss://host:8084/mqtt)'],['user','Username'],['pass','Password','password'],['min','Batas suhu bawah (°C)','number'],['max','Batas suhu atas (°C)','number'],['tData','Topik data'],['tSet','Topik perintah Peltier'],['tSp','Topik target suhu'],['tSt','Topik status perangkat']];
+$('#set').onclick=()=>{$('#fm').innerHTML=`<label><input type="checkbox" id="f_demo" ${C.demo?'checked':''}> Pakai mode demo (data simulasi, tanpa broker)</label>`+F.map(([k,l,t])=>`<label for="f_${k}">${l}</label><input id="f_${k}" type="${t||'text'}" step="any" value="${String(C[k]).replace(/"/g,'&quot;')}">`).join('');$('#dlg').showModal()};
+$('#cancel').onclick=()=>$('#dlg').close();
+$('#save').onclick=()=>{C.demo=$('#f_demo').checked;F.forEach(([k,,t])=>{const v=$('#f_'+k).value.trim();C[k]=t==='number'?(+v||0):v});ls.s('cfg',C);$('#dlg').close();zone();connect();render()};
+
+/* penanda waktu data terakhir */
+setInterval(()=>{if(!last)return;const a=Math.round((Date.now()-last)/1000);$('#ago').textContent=a>20?`Data terakhir ${a} detik lalu, periksa perangkat`:`Diperbarui ${a} detik lalu`;$('#ago').style.color=a>20?'var(--warn)':''},1000);
+
+$('#snd').classList.toggle('on',C.sound);$('#sp').value=st.sp;theme();zone();render();connect();
 </script>
 </body>
 </html>
