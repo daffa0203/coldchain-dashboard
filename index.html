@@ -380,7 +380,26 @@ dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
 const $=s=>document.querySelector(s);
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-let C=Object.assign({demo:true,url:'',user:'',pass:'',min:2,max:8,tData:'coldchain/data',tSet:'coldchain/peltier/set',tSp:'coldchain/setpoint',tSt:'coldchain/status',theme:'light',sound:false,win:300},ls.g('cfg')||{});
+
+/* ========================================================
+   BAGIAN INI SUDAH DI-HARDCODE UNTUK COLD_DAFFA_2024
+   ======================================================== */
+let C=Object.assign({
+  demo:false, 
+  url:'wss://broker.emqx.io:8084/mqtt',
+  user:'', 
+  pass:'',
+  min:2, 
+  max:8,
+  tData:'cold_daffa_2024/coldchain/data',
+  tSet:'cold_daffa_2024/coldchain/peltier/set',
+  tSp:'cold_daffa_2024/coldchain/setpoint',
+  tSt:'cold_daffa_2024/coldchain/status',
+  theme:'light', 
+  sound:false, 
+  win:300
+},ls.g('cfg')||{});
+
 let H=ls.g('hist')||[],cl=null,sim=null,last=0,alarm=false,n=0,pel=false,man=false,ac=null;
 const LO=-5,HI=20,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
 
