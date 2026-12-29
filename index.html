@@ -79,11 +79,12 @@ h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--tx
   font:500 12px/1 Inter,sans-serif;color:var(--tx);background:var(--card);
   border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer;
   transition:all .15s ease;
-  display:inline-flex;align-items:center;gap:5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
 }
-.btn:hover{border-color:var(--bd-strong);background:var(--card-2)}
+.btn:hover:not(:disabled){border-color:var(--bd-strong);background:var(--card-2)}
 .btn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.btn.on:hover{background:var(--acc);opacity:.9}
+.btn.on:hover:not(:disabled){background:var(--acc);opacity:.9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 /* ============ LAYOUT ============ */
@@ -205,13 +206,28 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 }
 @keyframes sp{to{transform:rotate(360deg)}}
 
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  padding:4px;background:var(--card-2);border:1px solid var(--bd);
+  border-radius:9px;margin-top:12px;
+}
+.seg .btn{
+  border:none;background:transparent;padding:7px 10px;
+  font:600 11px/1 'JetBrains Mono',monospace;text-transform:uppercase;
+  letter-spacing:.06em;border-radius:6px;color:var(--mut);
+}
+.seg .btn.on{
+  background:var(--acc);color:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.15);
+}
+
 .tg{
-  width:100%;margin-top:12px;padding:11px;
+  width:100%;margin-top:10px;padding:11px;
   font-weight:600;font-size:12px;border-radius:9px;
   transition:all .2s ease;
 }
 .tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.tg.on:hover{background:var(--acc);opacity:.9}
+.tg.on:hover:not(:disabled){background:var(--acc);opacity:.9}
 
 .sp-label,.card label.mut{
   display:block;margin-top:14px;margin-bottom:6px;
@@ -219,6 +235,7 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
   letter-spacing:.1em;text-transform:uppercase;color:var(--mut);
 }
 input[type=range]{width:100%;accent-color:var(--acc);height:4px;margin-top:2px;}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 
 /* ============ STATS ============ */
 .st{
@@ -354,8 +371,18 @@ dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
 
   <section class="card">
     <h3>Pendingin Peltier</h3>
-    <div class="row"><span id="ice">❄</span><div><div class="v" id="pst" style="font-size:1.5rem">--</div></div></div>
-    <button class="btn tg" id="tgl">Nyalakan Peltier</button>
+    <div class="row">
+      <span id="ice">❄</span>
+      <div>
+        <div class="v" id="pst" style="font-size:1.5rem">--</div>
+        <div class="mut" id="mtxt">Mode: Auto</div>
+      </div>
+    </div>
+    <div class="seg" role="group" aria-label="Mode Peltier">
+      <button type="button" class="btn on" id="mAuto">Auto</button>
+      <button type="button" class="btn" id="mMan">Manual</button>
+    </div>
+    <button class="btn tg" id="tgl" disabled>Nyalakan Peltier</button>
     <label class="mut" for="sp" style="display:block;margin-top:12px">Target suhu: <b id="spv">5.0</b> °C</label>
     <input type="range" id="sp" min="0" max="15" step="0.5" value="5">
   </section>
@@ -382,21 +409,22 @@ const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return n
 const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
 /* ========================================================
-   BAGIAN INI SUDAH DI-HARDCODE UNTUK COLD_DAFFA_2024
+   KONFIGURASI MQTT COLD_DAFFA_2024
    ======================================================== */
 let C=Object.assign({
-  demo:false, 
+  demo:false,
   url:'wss://broker.emqx.io:8084/mqtt',
-  user:'', 
+  user:'',
   pass:'',
-  min:2, 
+  min:2,
   max:8,
   tData:'cold_daffa_2024/coldchain/data',
   tSet:'cold_daffa_2024/coldchain/peltier/set',
+  tMode:'cold_daffa_2024/coldchain/peltier/mode',
   tSp:'cold_daffa_2024/coldchain/setpoint',
   tSt:'cold_daffa_2024/coldchain/status',
-  theme:'light', 
-  sound:false, 
+  theme:'light',
+  sound:false,
   win:300
 },ls.g('cfg')||{});
 
@@ -406,6 +434,15 @@ const LO=-5,HI=20,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
 /* termometer */
 for(let v=LO;v<=HI;v+=5)$('#ticks').insertAdjacentHTML('beforeend',`<text x="30" y="${Y(v)+3}" text-anchor="end">${v}°</text><line x1="48" x2="55" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mut)"/>`);
 function zone(){const a=Y(C.max),b=Y(C.min);$('#zone').setAttribute('y',a);$('#zone').setAttribute('height',b-a)}
+
+/* UI Mode Auto / Manual */
+function updateModeUI(){
+  $('#mAuto').classList.toggle('on',!man);
+  $('#mMan').classList.toggle('on',man);
+  $('#mtxt').textContent='Mode: '+(man?'Manual':'Auto');
+  $('#tgl').disabled=!man;
+  $('#sp').disabled=man;
+}
 
 /* grafik */
 const ch=new Chart($('#ch'),{type:'line',data:{labels:[],datasets:[
@@ -455,7 +492,12 @@ function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator();o.co
 /* data masuk */
 function onData(d){
  const s=+d.suhu,h=+d.kelembapan;if(isNaN(s))return;
- pel=String(d.peltier).toUpperCase()==='ON';last=Date.now();n++;
+ pel=String(d.peltier).toUpperCase()==='ON';
+ if(d.mode!==undefined){
+   man=String(d.mode).toUpperCase()==='MANUAL';
+   updateModeUI();
+ }
+ last=Date.now();n++;
  H.push({t:last,s,h,p:pel});if(H.length>600)H.shift();ls.s('hist',H);
  const bad=s<C.min||s>C.max,warn=!bad&&(s<C.min+1||s>C.max-1),col=bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
  const y=Y(s);$('#hg').setAttribute('y',y);$('#hg').setAttribute('height',270-y);$('#hg').setAttribute('fill',col);$('#mk').style.transform=`translateY(${y}px)`;
@@ -476,7 +518,7 @@ function startSim(){sim=setInterval(()=>{
  if(!man)pel=st.s>st.sp+1?true:st.s<st.sp-1?false:pel;
  st.s+=(pel?-.3:.22)+(Math.random()-.5)*.25;if(Math.random()<.015)st.s+=2.2;st.s=Math.max(-4,Math.min(19,st.s));
  st.h=Math.max(35,Math.min(88,st.h+(Math.random()-.5)*2));
- onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF'})},1500)}
+ onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:man?'MANUAL':'AUTO'})},1500)}
 function connect(){
  if(cl){cl.end(true);cl=null}clearInterval(sim);
  if(C.demo){setConn('warn','Mode demo (data simulasi)');$('#dev').textContent='simulasi';startSim();return}
@@ -490,10 +532,37 @@ function connect(){
  cl.on('message',(t,m)=>{const x=m.toString();if(t===C.tSt){$('#dev').textContent=x;log('Perangkat '+x,x==='offline');return}try{onData(JSON.parse(x))}catch(e){log('Format data tidak dikenali: '+x,true)}});
 }
 
-/* kontrol */
-$('#tgl').onclick=()=>{const v=!pel;if(C.demo){pel=v;man=true;onData({suhu:st.s,kelembapan:st.h,peltier:v?'ON':'OFF'})}else if(cl&&cl.connected){cl.publish(C.tSet,v?'ON':'OFF')}else return log('Perintah gagal: belum terhubung',true);log('Perintah Peltier '+(v?'ON':'OFF')+' dikirim')};
+/* kontrol mode & peltier */
+function setMode(isManual){
+  man=isManual;
+  updateModeUI();
+  const payload=man?'MANUAL':'AUTO';
+  if(C.demo){
+    onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:payload});
+  }else if(cl&&cl.connected){
+    cl.publish(C.tMode,payload);
+  }else{
+    return log('Gagal ubah mode: belum terhubung',true);
+  }
+  log('Mode Peltier diubah ke '+payload);
+}
+$('#mAuto').onclick=()=>setMode(false);
+$('#mMan').onclick=()=>setMode(true);
+
+$('#tgl').onclick=()=>{
+  if(!man)return log('Aktifkan mode Manual dulu untuk mengontrol Peltier',true);
+  const v=!pel;
+  if(C.demo){
+    pel=v;
+    onData({suhu:st.s,kelembapan:st.h,peltier:v?'ON':'OFF',mode:'MANUAL'});
+  }else if(cl&&cl.connected){
+    cl.publish(C.tSet,v?'ON':'OFF');
+  }else return log('Perintah gagal: belum terhubung',true);
+  log('Perintah Peltier '+(v?'ON':'OFF')+' dikirim');
+};
+
 $('#sp').oninput=e=>$('#spv').textContent=(+e.target.value).toFixed(1);
-$('#sp').onchange=e=>{const v=+e.target.value;st.sp=v;man=false;if(!C.demo&&cl&&cl.connected)cl.publish(C.tSp,String(v));log(`Target suhu diubah ke ${v.toFixed(1)} °C`)};
+$('#sp').onchange=e=>{const v=+e.target.value;st.sp=v;if(!C.demo&&cl&&cl.connected)cl.publish(C.tSp,String(v));log(`Target suhu diubah ke ${v.toFixed(1)} °C`)};
 $('#snd').onclick=()=>{C.sound=!C.sound;$('#snd').classList.toggle('on',C.sound);ls.s('cfg',C);if(C.sound)beep()};
 $('#clr').onclick=()=>{H=[];ls.s('hist',H);n=0;$('#msgs').textContent=0;render()};
 $('#csv').onclick=()=>{const r=['waktu,suhu_c,kelembapan_persen,peltier',...H.map(p=>[new Date(p.t).toISOString(),p.s.toFixed(2),p.h.toFixed(1),p.p?'ON':'OFF'].join(','))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='riwayat-coldchain.csv';a.click()};
@@ -501,7 +570,7 @@ function theme(){document.documentElement.dataset.theme=C.theme;chTheme()}
 $('#thm').onclick=()=>{C.theme=C.theme==='dark'?'light':'dark';ls.s('cfg',C);theme()};
 
 /* pengaturan */
-const F=[['url','URL WebSocket broker (wss://host:8084/mqtt)'],['user','Username'],['pass','Password','password'],['min','Batas suhu bawah (°C)','number'],['max','Batas suhu atas (°C)','number'],['tData','Topik data'],['tSet','Topik perintah Peltier'],['tSp','Topik target suhu'],['tSt','Topik status perangkat']];
+const F=[['url','URL WebSocket broker (wss://host:8084/mqtt)'],['user','Username'],['pass','Password','password'],['min','Batas suhu bawah (°C)','number'],['max','Batas suhu atas (°C)','number'],['tData','Topik data'],['tMode','Topik mode Peltier'],['tSet','Topik perintah Peltier'],['tSp','Topik target suhu'],['tSt','Topik status perangkat']];
 $('#set').onclick=()=>{$('#fm').innerHTML=`<label><input type="checkbox" id="f_demo" ${C.demo?'checked':''}> Pakai mode demo (data simulasi, tanpa broker)</label>`+F.map(([k,l,t])=>`<label for="f_${k}">${l}</label><input id="f_${k}" type="${t||'text'}" step="any" value="${String(C[k]).replace(/"/g,'&quot;')}">`).join('');$('#dlg').showModal()};
 $('#cancel').onclick=()=>$('#dlg').close();
 $('#save').onclick=()=>{C.demo=$('#f_demo').checked;F.forEach(([k,,t])=>{const v=$('#f_'+k).value.trim();C[k]=t==='number'?(+v||0):v});ls.s('cfg',C);$('#dlg').close();zone();connect();render()};
@@ -509,7 +578,7 @@ $('#save').onclick=()=>{C.demo=$('#f_demo').checked;F.forEach(([k,,t])=>{const v
 /* penanda waktu data terakhir */
 setInterval(()=>{if(!last)return;const a=Math.round((Date.now()-last)/1000);$('#ago').textContent=a>20?`Data terakhir ${a} detik lalu, periksa perangkat`:`Diperbarui ${a} detik lalu`;$('#ago').style.color=a>20?'var(--warn)':''},1000);
 
-$('#snd').classList.toggle('on',C.sound);$('#sp').value=st.sp;theme();zone();render();connect();
+$('#snd').classList.toggle('on',C.sound);$('#sp').value=st.sp;updateModeUI();theme();zone();render();connect();
 </script>
 </body>
 </html>
