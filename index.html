@@ -43,7 +43,6 @@ body::before{
 }
 [data-theme=dark] body::before{mix-blend-mode:screen;opacity:.03}
 
-/* ============ HEADER ============ */
 header{
   display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
   padding:14px 24px;border-bottom:1px solid var(--bd);
@@ -87,10 +86,8 @@ h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--tx
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
-/* ============ LAYOUT ============ */
 main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 
-/* ============ CARDS ============ */
 .card{
   background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;
   box-shadow:var(--shadow-inset),var(--shadow-sm);
@@ -102,7 +99,6 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
   letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
 }
 
-/* ============ HERO (Thermometer) ============ */
 .hero{
   background:
     radial-gradient(ellipse at 28% 22%,color-mix(in srgb,var(--ok) 8%,transparent),transparent 55%),
@@ -166,7 +162,6 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 }
 #ago{margin-top:6px;font-size:10.5px}
 
-/* ============ CHART ============ */
 .chartc{display:flex;flex-direction:column}
 .top{
   display:flex;justify-content:space-between;align-items:center;
@@ -177,7 +172,6 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 #win{display:flex;gap:4px;flex-wrap:wrap}
 #win .btn{padding:4px 9px;font-size:10px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-weight:600;}
 
-/* ============ HUMIDITY ============ */
 .v{
   font:700 2.2rem/1.1 'JetBrains Mono',monospace;
   font-variant-numeric:tabular-nums;letter-spacing:-.03em;
@@ -193,7 +187,6 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
   transition:width .6s,background .4s;border-radius:5px;
 }
 
-/* ============ PELTIER ============ */
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #ice{
   font-size:2.4rem;display:inline-block;line-height:1;
@@ -229,7 +222,7 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 .tg.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tg.on:hover:not(:disabled){background:var(--acc);opacity:.9}
 
-.sp-label,.card label.mut{
+.card label.mut{
   display:block;margin-top:14px;margin-bottom:6px;
   font:600 10px/1 'JetBrains Mono',monospace;
   letter-spacing:.1em;text-transform:uppercase;color:var(--mut);
@@ -237,7 +230,6 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
 input[type=range]{width:100%;accent-color:var(--acc);height:4px;margin-top:2px;}
 input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 
-/* ============ STATS ============ */
 .st{
   display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;
   padding:14px 0;margin:4px 0 12px;
@@ -255,7 +247,6 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
   letter-spacing:.14em;text-transform:uppercase;
 }
 
-/* ============ LOG ============ */
 #lg{list-style:none;margin:0;padding:0;max-height:200px;overflow:auto}
 #lg li{
   padding:9px 0;border-bottom:1px solid var(--bd);
@@ -270,7 +261,6 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 }
 #lg .b{color:var(--bad);font-weight:600}
 
-/* ============ DIALOG ============ */
 dialog{
   background:var(--card);color:var(--tx);
   border:1px solid var(--bd);border-radius:14px;
@@ -304,7 +294,6 @@ dialog input[type=text]:focus,dialog input[type=password]:focus,dialog input[typ
 }
 dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
 
-/* ============ RESPONSIVE ============ */
 @media(min-width:640px){
   main{grid-template-columns:1fr 1fr}
   .hero,.chartc,.logc{grid-column:1/-1}
@@ -382,9 +371,9 @@ dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
       <button type="button" class="btn on" id="mAuto">Auto</button>
       <button type="button" class="btn" id="mMan">Manual</button>
     </div>
-    <button class="btn tg" id="tgl" disabled>Nyalakan Peltier</button>
-    <label class="mut" for="sp" style="display:block;margin-top:12px">Target suhu: <b id="spv">5.0</b> °C</label>
-    <input type="range" id="sp" min="0" max="15" step="0.5" value="5">
+    <button class="btn tg" id="tgl">Nyalakan Peltier (Manual)</button>
+    <label class="mut" for="sp" style="display:block;margin-top:12px">Batas atas / target suhu: <b id="spv">31.0</b> °C</label>
+    <input type="range" id="sp" min="0" max="40" step="0.5" value="31">
   </section>
 
   <section class="card">
@@ -408,16 +397,14 @@ const $=s=>document.querySelector(s);
 const ls={g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-/* ========================================================
-   KONFIGURASI MQTT COLD_DAFFA_2024
-   ======================================================== */
+const CFG_KEY='cfg_v3';
 let C=Object.assign({
   demo:false,
   url:'wss://broker.emqx.io:8084/mqtt',
   user:'',
   pass:'',
   min:2,
-  max:8,
+  max:31,
   tData:'cold_daffa_2024/coldchain/data',
   tSet:'cold_daffa_2024/coldchain/peltier/set',
   tMode:'cold_daffa_2024/coldchain/peltier/mode',
@@ -426,22 +413,25 @@ let C=Object.assign({
   theme:'light',
   sound:false,
   win:300
-},ls.g('cfg')||{});
+},ls.g(CFG_KEY)||{});
 
 let H=ls.g('hist')||[],cl=null,sim=null,last=0,alarm=false,n=0,pel=false,man=false,ac=null;
-const LO=-5,HI=20,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
+const LO=0,HI=40,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
 
 /* termometer */
-for(let v=LO;v<=HI;v+=5)$('#ticks').insertAdjacentHTML('beforeend',`<text x="30" y="${Y(v)+3}" text-anchor="end">${v}°</text><line x1="48" x2="55" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mut)"/>`);
-function zone(){const a=Y(C.max),b=Y(C.min);$('#zone').setAttribute('y',a);$('#zone').setAttribute('height',b-a)}
+for(let v=LO;v<=HI;v+=10)$('#ticks').insertAdjacentHTML('beforeend',`<text x="30" y="${Y(v)+3}" text-anchor="end">${v}°</text><line x1="48" x2="55" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--mut)"/>`);
+function zone(){const a=Y(C.max),b=Y(C.min);$('#zone').setAttribute('y',a);$('#zone').setAttribute('height',Math.max(0,b-a))}
 
-/* UI Mode Auto / Manual */
-function updateModeUI(){
+/* UI Mode & Peltier */
+function updatePeltierUI(){
   $('#mAuto').classList.toggle('on',!man);
   $('#mMan').classList.toggle('on',man);
   $('#mtxt').textContent='Mode: '+(man?'Manual':'Auto');
-  $('#tgl').disabled=!man;
   $('#sp').disabled=man;
+  $('#pst').textContent=pel?'Menyala':'Mati';
+  $('#ice').classList.toggle('spin',pel);
+  $('#tgl').classList.toggle('on',pel);
+  $('#tgl').textContent=pel?'Matikan Peltier (Manual)':'Nyalakan Peltier (Manual)';
 }
 
 /* grafik */
@@ -473,7 +463,7 @@ function chTheme(){
   ch.update();
 }
 
-[[60,'1 menit'],[300,'5 menit'],[900,'15 menit'],[0,'Semua']].forEach(([w,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.dataset.w=w;b.onclick=()=>{C.win=w;ls.s('cfg',C);render()};$('#win').appendChild(b)});
+[[60,'1 menit'],[300,'5 menit'],[900,'15 menit'],[0,'Semua']].forEach(([w,t])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.dataset.w=w;b.onclick=()=>{C.win=w;ls.s(CFG_KEY,C);render()};$('#win').appendChild(b)});
 
 function render(){
  document.querySelectorAll('#win button').forEach(b=>b.classList.toggle('on',+b.dataset.w===C.win));
@@ -491,21 +481,24 @@ function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator();o.co
 
 /* data masuk */
 function onData(d){
- const s=+d.suhu,h=+d.kelembapan;if(isNaN(s))return;
- pel=String(d.peltier).toUpperCase()==='ON';
- if(d.mode!==undefined){
-   man=String(d.mode).toUpperCase()==='MANUAL';
-   updateModeUI();
+ const s=d.suhu===null?NaN:+d.suhu;
+ const h=d.kelembapan===null?NaN:+d.kelembapan;
+ if(d.peltier!==undefined)pel=String(d.peltier).toUpperCase()==='ON';
+ if(d.mode!==undefined)man=String(d.mode).toUpperCase()==='MANUAL';
+ if(d.target!==undefined&&!isNaN(+d.target)){
+   $('#sp').value=+d.target;
+   $('#spv').textContent=(+d.target).toFixed(1);
  }
+ updatePeltierUI();
+ if(isNaN(s))return;
+
  last=Date.now();n++;
- H.push({t:last,s,h,p:pel});if(H.length>600)H.shift();ls.s('hist',H);
+ H.push({t:last,s,h:isNaN(h)?0:h,p:pel});if(H.length>600)H.shift();ls.s('hist',H);
  const bad=s<C.min||s>C.max,warn=!bad&&(s<C.min+1||s>C.max-1),col=bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
  const y=Y(s);$('#hg').setAttribute('y',y);$('#hg').setAttribute('height',270-y);$('#hg').setAttribute('fill',col);$('#mk').style.transform=`translateY(${y}px)`;
  $('#sv').textContent=s.toFixed(1);$('#sv').style.color=col;
  $('#stt').textContent=bad?(s<C.min?`Terlalu dingin, di bawah ${C.min} °C`:`Terlalu hangat, di atas ${C.max} °C`):warn?'Mendekati batas aman':`Dalam rentang aman ${C.min} sampai ${C.max} °C`;
- $('#hv').textContent=h.toFixed(0)+'%';$('#hb').style.width=Math.min(100,h)+'%';
- $('#pst').textContent=pel?'Menyala':'Mati';$('#ice').classList.toggle('spin',pel);
- $('#tgl').classList.toggle('on',pel);$('#tgl').textContent=pel?'Matikan Peltier':'Nyalakan Peltier';
+ if(!isNaN(h)){$('#hv').textContent=h.toFixed(0)+'%';$('#hb').style.width=Math.min(100,h)+'%';}
  $('#tc').classList.toggle('alarm',bad);
  if(bad!==alarm){alarm=bad;log(bad?`Suhu ${s.toFixed(1)} °C di luar rentang ${C.min} sampai ${C.max} °C`:`Suhu kembali normal (${s.toFixed(1)} °C)`,bad);if(bad&&C.sound)beep()}
  $('#msgs').textContent=n;render();
@@ -513,12 +506,12 @@ function onData(d){
 
 /* koneksi */
 function setConn(k,t){$('#cc').className='chip '+k;$('#ct').textContent=t}
-const st={s:6,h:62,sp:5};
+const st={s:30.5,h:62,sp:31};
 function startSim(){sim=setInterval(()=>{
- if(!man)pel=st.s>st.sp+1?true:st.s<st.sp-1?false:pel;
- st.s+=(pel?-.3:.22)+(Math.random()-.5)*.25;if(Math.random()<.015)st.s+=2.2;st.s=Math.max(-4,Math.min(19,st.s));
+ if(!man)pel=st.s>st.sp?true:st.s<=st.sp-0.5?false:pel;
+ st.s+=(pel?-.3:.22)+(Math.random()-.5)*.25;if(Math.random()<.015)st.s+=1.5;st.s=Math.max(0,Math.min(40,st.s));
  st.h=Math.max(35,Math.min(88,st.h+(Math.random()-.5)*2));
- onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:man?'MANUAL':'AUTO'})},1500)}
+ onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:man?'MANUAL':'AUTO',target:st.sp})},1500)}
 function connect(){
  if(cl){cl.end(true);cl=null}clearInterval(sim);
  if(C.demo){setConn('warn','Mode demo (data simulasi)');$('#dev').textContent='simulasi';startSim();return}
@@ -535,14 +528,11 @@ function connect(){
 /* kontrol mode & peltier */
 function setMode(isManual){
   man=isManual;
-  updateModeUI();
+  updatePeltierUI();
   const payload=man?'MANUAL':'AUTO';
-  if(C.demo){
-    onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:payload});
-  }else if(cl&&cl.connected){
+  if(!C.demo){
+    if(!cl||!cl.connected)return log('Gagal ubah mode: belum terhubung ke broker',true);
     cl.publish(C.tMode,payload);
-  }else{
-    return log('Gagal ubah mode: belum terhubung',true);
   }
   log('Mode Peltier diubah ke '+payload);
 }
@@ -550,35 +540,41 @@ $('#mAuto').onclick=()=>setMode(false);
 $('#mMan').onclick=()=>setMode(true);
 
 $('#tgl').onclick=()=>{
-  if(!man)return log('Aktifkan mode Manual dulu untuk mengontrol Peltier',true);
   const v=!pel;
-  if(C.demo){
-    pel=v;
-    onData({suhu:st.s,kelembapan:st.h,peltier:v?'ON':'OFF',mode:'MANUAL'});
-  }else if(cl&&cl.connected){
-    cl.publish(C.tSet,v?'ON':'OFF');
-  }else return log('Perintah gagal: belum terhubung',true);
-  log('Perintah Peltier '+(v?'ON':'OFF')+' dikirim');
+  const cmd=v?'ON':'OFF';
+  if(!C.demo&&(!cl||!cl.connected)){
+    return log('Perintah gagal: belum terhubung ke broker',true);
+  }
+  if(!man){
+    man=true;
+    if(!C.demo)cl.publish(C.tMode,'MANUAL');
+  }
+  pel=v;
+  updatePeltierUI();
+  if(!C.demo){
+    cl.publish(C.tSet,cmd);
+  }
+  log('Mode MANUAL: Peltier diatur ke '+cmd);
 };
 
 $('#sp').oninput=e=>$('#spv').textContent=(+e.target.value).toFixed(1);
 $('#sp').onchange=e=>{const v=+e.target.value;st.sp=v;if(!C.demo&&cl&&cl.connected)cl.publish(C.tSp,String(v));log(`Target suhu diubah ke ${v.toFixed(1)} °C`)};
-$('#snd').onclick=()=>{C.sound=!C.sound;$('#snd').classList.toggle('on',C.sound);ls.s('cfg',C);if(C.sound)beep()};
+$('#snd').onclick=()=>{C.sound=!C.sound;$('#snd').classList.toggle('on',C.sound);ls.s(CFG_KEY,C);if(C.sound)beep()};
 $('#clr').onclick=()=>{H=[];ls.s('hist',H);n=0;$('#msgs').textContent=0;render()};
 $('#csv').onclick=()=>{const r=['waktu,suhu_c,kelembapan_persen,peltier',...H.map(p=>[new Date(p.t).toISOString(),p.s.toFixed(2),p.h.toFixed(1),p.p?'ON':'OFF'].join(','))];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.join('\n')],{type:'text/csv'}));a.download='riwayat-coldchain.csv';a.click()};
 function theme(){document.documentElement.dataset.theme=C.theme;chTheme()}
-$('#thm').onclick=()=>{C.theme=C.theme==='dark'?'light':'dark';ls.s('cfg',C);theme()};
+$('#thm').onclick=()=>{C.theme=C.theme==='dark'?'light':'dark';ls.s(CFG_KEY,C);theme()};
 
 /* pengaturan */
 const F=[['url','URL WebSocket broker (wss://host:8084/mqtt)'],['user','Username'],['pass','Password','password'],['min','Batas suhu bawah (°C)','number'],['max','Batas suhu atas (°C)','number'],['tData','Topik data'],['tMode','Topik mode Peltier'],['tSet','Topik perintah Peltier'],['tSp','Topik target suhu'],['tSt','Topik status perangkat']];
 $('#set').onclick=()=>{$('#fm').innerHTML=`<label><input type="checkbox" id="f_demo" ${C.demo?'checked':''}> Pakai mode demo (data simulasi, tanpa broker)</label>`+F.map(([k,l,t])=>`<label for="f_${k}">${l}</label><input id="f_${k}" type="${t||'text'}" step="any" value="${String(C[k]).replace(/"/g,'&quot;')}">`).join('');$('#dlg').showModal()};
 $('#cancel').onclick=()=>$('#dlg').close();
-$('#save').onclick=()=>{C.demo=$('#f_demo').checked;F.forEach(([k,,t])=>{const v=$('#f_'+k).value.trim();C[k]=t==='number'?(+v||0):v});ls.s('cfg',C);$('#dlg').close();zone();connect();render()};
+$('#save').onclick=()=>{C.demo=$('#f_demo').checked;F.forEach(([k,,t])=>{const v=$('#f_'+k).value.trim();C[k]=t==='number'?(+v||0):v});ls.s(CFG_KEY,C);$('#dlg').close();zone();connect();render()};
 
 /* penanda waktu data terakhir */
 setInterval(()=>{if(!last)return;const a=Math.round((Date.now()-last)/1000);$('#ago').textContent=a>20?`Data terakhir ${a} detik lalu, periksa perangkat`:`Diperbarui ${a} detik lalu`;$('#ago').style.color=a>20?'var(--warn)':''},1000);
 
-$('#snd').classList.toggle('on',C.sound);$('#sp').value=st.sp;updateModeUI();theme();zone();render();connect();
+$('#snd').classList.toggle('on',C.sound);$('#sp').value=st.sp;updatePeltierUI();theme();zone();render();connect();
 </script>
 </body>
 </html>
