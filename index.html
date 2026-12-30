@@ -71,7 +71,7 @@ h1{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;color:var(--tx
 }
 .ok .dot{background:var(--ok);animation:pulseDot 2.4s infinite}
 .bad .dot{background:var(--bad);animation:pulseDot 2.4s infinite}
-.warn .dot{background:var(--warn);animation:pulseDot 2.4s infinite}
+.warn .dot{background:var(--warn);animation:pulseDot 1.2s infinite}
 @keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.4}}
 
 .btn{
@@ -186,6 +186,27 @@ main{display:grid;gap:14px;padding:16px 24px 28px;grid-template-columns:1fr}
   display:block;height:100%;width:0;background:var(--ok);
   transition:width .6s,background .4s;border-radius:5px;
 }
+
+/* PIR Indicator box */
+.pir-box{
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--bd);
+}
+.pir-box h3{margin:0 0 8px}
+.pir-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:10px;width:100%;
+  background:var(--card-2);border:1px solid var(--bd);
+  font:600 12px/1.2 'JetBrains Mono',monospace;
+  color:var(--tx-soft);transition:all .2s ease;
+}
+.pir-badge .dot{width:8px;height:8px;background:var(--mut)}
+.pir-badge.ada{
+  background:color-mix(in srgb,var(--warn) 14%,var(--card));
+  border-color:color-mix(in srgb,var(--warn) 45%,transparent);
+  color:var(--warn);
+}
+.pir-badge.ada .dot{background:var(--warn);animation:pulseDot 1.2s infinite}
+.pir-badge.tdk .dot{background:var(--ok)}
 
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #ice{
@@ -323,6 +344,7 @@ dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
   </div>
   <div class="hr">
     <span class="chip" id="cc"><i class="dot"></i><span id="ct">Belum terhubung</span></span>
+    <span class="chip" id="pirChip"><i class="dot"></i>PIR: <b id="pirTop">--</b></span>
     <span class="chip">Perangkat: <b id="dev">-</b></span>
     <button class="btn" id="snd" title="Bunyi saat alarm">🔔 Bunyi</button>
     <button class="btn" id="thm">Tema</button>
@@ -356,6 +378,14 @@ dialog input[type=checkbox]{accent-color:var(--acc);margin-right:2px}
     <h3>Kelembapan</h3>
     <div class="v" id="hv">--</div>
     <div class="bar"><i id="hb"></i></div>
+
+    <div class="pir-box">
+      <h3>Sensor PIR (Gerakan)</h3>
+      <div class="pir-badge" id="pirBadge">
+        <i class="dot"></i>
+        <span id="pirTxt">Menunggu data...</span>
+      </div>
+    </div>
   </section>
 
   <section class="card">
@@ -415,7 +445,7 @@ let C=Object.assign({
   win:300
 },ls.g(CFG_KEY)||{});
 
-let H=ls.g('hist')||[],cl=null,sim=null,last=0,alarm=false,n=0,pel=false,man=false,ac=null;
+let H=ls.g('hist')||[],cl=null,sim=null,last=0,alarm=false,n=0,pel=false,man=false,pirPrev=null,ac=null;
 const LO=0,HI=40,Y=v=>270-(Math.min(HI,Math.max(LO,v))-LO)/(HI-LO)*260;
 
 /* termometer */
@@ -432,6 +462,18 @@ function updatePeltierUI(){
   $('#ice').classList.toggle('spin',pel);
   $('#tgl').classList.toggle('on',pel);
   $('#tgl').textContent=pel?'Matikan Peltier (Manual)':'Nyalakan Peltier (Manual)';
+}
+
+/* UI Sensor PIR */
+function updatePirUI(ada){
+  $('#pirChip').className='chip '+(ada?'warn':'ok');
+  $('#pirTop').textContent=ada?'ADA':'TDK';
+  $('#pirBadge').className='pir-badge '+(ada?'ada':'tdk');
+  $('#pirTxt').textContent=ada?'Ada gerakan terdeteksi':'Tidak ada gerakan';
+  if(pirPrev!==null&&pirPrev!==ada){
+    log(ada?'Sensor PIR mendeteksi gerakan (ADA)':'Sensor PIR kembali aman (TDK)',ada);
+  }
+  pirPrev=ada;
 }
 
 /* grafik */
@@ -489,6 +531,10 @@ function onData(d){
    $('#sp').value=+d.target;
    $('#spv').textContent=(+d.target).toFixed(1);
  }
+ if(d.pir!==undefined){
+   const ada=Boolean(Number(d.pir))||String(d.pir).toUpperCase()==='ADA'||d.pir===true;
+   updatePirUI(ada);
+ }
  updatePeltierUI();
  if(isNaN(s))return;
 
@@ -506,12 +552,13 @@ function onData(d){
 
 /* koneksi */
 function setConn(k,t){$('#cc').className='chip '+k;$('#ct').textContent=t}
-const st={s:30.5,h:62,sp:31};
+const st={s:30.5,h:62,sp:31,pir:0};
 function startSim(){sim=setInterval(()=>{
  if(!man)pel=st.s>st.sp?true:st.s<=st.sp-0.5?false:pel;
  st.s+=(pel?-.3:.22)+(Math.random()-.5)*.25;if(Math.random()<.015)st.s+=1.5;st.s=Math.max(0,Math.min(40,st.s));
  st.h=Math.max(35,Math.min(88,st.h+(Math.random()-.5)*2));
- onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:man?'MANUAL':'AUTO',target:st.sp})},1500)}
+ if(Math.random()<.12)st.pir=st.pir?0:1;
+ onData({suhu:st.s,kelembapan:st.h,peltier:pel?'ON':'OFF',mode:man?'MANUAL':'AUTO',target:st.sp,pir:st.pir})},1500)}
 function connect(){
  if(cl){cl.end(true);cl=null}clearInterval(sim);
  if(C.demo){setConn('warn','Mode demo (data simulasi)');$('#dev').textContent='simulasi';startSim();return}
